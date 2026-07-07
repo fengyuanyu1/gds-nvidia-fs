@@ -360,6 +360,7 @@ static int nvfs_blk_rq_map_sg_internal(struct request_queue *q,
 		if (nvfs_mgroup != NULL) {
 			if (nvfs_mgroup_metadata_set_dma_state(bvec.bv_page, nvfs_mgroup, bvec.bv_len, bvec.bv_offset) != 0) {
 				nvfs_err("%s:%d mgroup_set_dma error\n", __func__, __LINE__);
+				CHECK_AND_PUT_MGROUP(nvfs_mgroup);
 				return NVFS_IO_ERR;
 			}
 		}

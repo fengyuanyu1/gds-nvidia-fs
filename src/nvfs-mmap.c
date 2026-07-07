@@ -1273,7 +1273,6 @@ int nvfs_mgroup_metadata_set_dma_state(struct page* page,
 		        nvfs_err("%s: found page in wrong state: %d, page->index: %ld at block: %d len: %u and offset: %u\n",
                                         __func__, nvfs_mpage->nvfs_state, NVFS_PAGE_INDEX(page) % NVFS_MAX_SHADOW_PAGES, i, bv_len, bv_offset);		
 			nvfs_mpage->nvfs_state = NVFS_IO_DMA_ERROR;
-			nvfs_mgroup_put(nvfs_mgroup);
 			WARN_ON_ONCE(1);
 			return (-EIO);
 		}
