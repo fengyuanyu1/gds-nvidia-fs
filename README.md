@@ -32,3 +32,22 @@ GDS documents and online resources provide additional context for the optimal us
  $ sudo make
  $ sudo insmod nvidia-fs.ko
 ```
+
+## Experimental GeForce GDS branch
+
+The `geforce-gds-enable` branch adds an experimental GeForce path for systems
+using a patched NVIDIA open GPU driver that exports the
+`nvidia_p2p_register_third_party_p2p_mapping()` core API.
+
+When `NVFS_ENABLE_GEFORCE_GDS_SUPPORT` is enabled, `nvidia-fs` calls that core
+API before `nvidia_p2p_get_pages_persistent()`. The patched NVIDIA driver keeps
+the UVM mapping lookup behind the core API, so `nvidia-fs` does not depend on a
+UVM private symbol.
+
+The feature is enabled by default on this branch. To build the upstream behavior
+without the GeForce hook:
+
+```shell
+ $ cd src
+ $ sudo make NVFS_ENABLE_GEFORCE_GDS_SUPPORT=0
+```

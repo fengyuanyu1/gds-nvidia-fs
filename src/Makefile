@@ -60,6 +60,13 @@ NVFS_MODULE_FLAGS = -DCONFIG_NVFS_STATS=y -DGDS_VERSION=$(GDS_VERSION)
 # Enable to debug issues with decrementing counters
 #NVFS_MODULE_FLAGS = -DCONFIG_NVFS_STATS=y -DCONFIG_NVFS_DEBUG_STATS=y
 
+# Experimental GeForce GDS support through the patched nvidia core P2P API.
+# Set NVFS_ENABLE_GEFORCE_GDS_SUPPORT=0 to build the upstream behavior.
+NVFS_ENABLE_GEFORCE_GDS_SUPPORT ?= 1
+ifneq ($(NVFS_ENABLE_GEFORCE_GDS_SUPPORT),0)
+        NVFS_MODULE_FLAGS += -DNVFS_ENABLE_GEFORCE_GDS_SUPPORT
+endif
+
 #By default we will enable kernel rdma support
 ifneq ($(CONFIG_DISABLE_NVFS_KERN_RDMA_SUPPORT),1)
         NVFS_MODULE_FLAGS += -DNVFS_ENABLE_KERN_RDMA_SUPPORT

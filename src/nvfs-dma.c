@@ -1291,10 +1291,31 @@ static int nvfs_dma_map_sg_attrs_internal(struct device *device,
 			current->plug = NULL;
 			ret = nvfs_get_dma(to_pci_dev(device), sg_page(sg), &gpu_base_dma, -1);
 			current->plug = plug;
+			if (ret == 0) {
+				nvfs_mgroup = nvfs_mgroup_from_page(sg_page(sg));
+				if (unlikely(IS_ERR(nvfs_mgroup))) {
+					nvfs_err("%s:%d mgroup_get_page error in nvme branch\n", __func__, __LINE__);
+					return NVFS_IO_ERR;
+				}
+				if(nvfs_mgroup == NULL) {
+					nvfs_err("%s:%d empty mgroup in nvme branch\n", __func__, __LINE__);
+					return NVFS_IO_ERR;
+				}
+				if (nvfs_mgroup_metadata_set_dma_state(sg_page(sg), nvfs_mgroup, sg->length, sg->offset) < 0) {
+					nvfs_err("%s:%d [gds-nvme-dma-state] mgroup_set_dma error len=%u offset=%u page=%p\n",
+						__func__, __LINE__, sg->length, sg->offset, sg_page(sg));
+					ret = NVFS_IO_ERR;
+				}
+				nvfs_mgroup_put(nvfs_mgroup);
+			}
 		} else {
 			ret = nvfs_get_dma(to_pci_dev(device), sg_page(sg), &gpu_base_dma, sg->length);
 			if (ret == 0) {
 				nvfs_mgroup = nvfs_mgroup_from_page(sg_page(sg));
+				if (unlikely(IS_ERR(nvfs_mgroup))) {
+					nvfs_err("%s:%d mgroup_get_page error\n", __func__, __LINE__);
+					return NVFS_IO_ERR;
+				}
 				if(nvfs_mgroup == NULL) {
 					nvfs_err("%s:%d empty mgroup\n", __func__, __LINE__);
 					return NVFS_IO_ERR;

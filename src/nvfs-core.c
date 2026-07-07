@@ -72,6 +72,18 @@
 // module exit (ms)
 #define NVFS_HOLD_TIME 200
 
+#ifdef NVFS_ENABLE_GEFORCE_GDS_SUPPORT
+static void nvfs_geforce_gds_register_mapping(unsigned long address, size_t length)
+{
+	int ret;
+
+	ret = nvfs_nvidia_p2p_register_third_party_p2p_mapping(address, length);
+	if (ret)
+		nvfs_warn("[gds-geforce] third-party P2P registration failed ret=%d va=0x%lx size=0x%lx\n",
+			  ret, address, (unsigned long)length);
+}
+#endif
+
 // We choose 16 as we have 16 GPU devices; This is
 // to optimize 4K IOs wherein we have 1024 threads
 // for max bandwidth.
@@ -1330,6 +1342,11 @@ static int nvfs_pin_gpu_pages(nvfs_ioctl_map_t *input_param,
 			 "rounded size %lx\n",
 			 (unsigned long)gpu_virt_start,
 			 (unsigned long)gpu_virt_end, (unsigned long)rounded_size);
+
+#ifdef NVFS_ENABLE_GEFORCE_GDS_SUPPORT
+		nvfs_geforce_gds_register_mapping((unsigned long)gpu_virt_start,
+						   rounded_size);
+#endif
 
 		ret = nvfs_nvidia_p2p_get_pages_persistent(gpu_virt_start, rounded_size, &gpu_info->page_table, 0);
 		if (ret < 0) {

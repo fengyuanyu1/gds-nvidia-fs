@@ -34,4 +34,12 @@
 #define nvfs_nvidia_p2p_free_page_table nvidia_p2p_free_page_table
 #define nvfs_nvidia_p2p_free_dma_mapping nvidia_p2p_free_dma_mapping
 
+#ifdef NVFS_ENABLE_GEFORCE_GDS_SUPPORT
+#ifndef NVIDIA_P2P_CAP_REGISTER_THIRD_PARTY_P2P_MAPPING_API
+#error "NVFS_ENABLE_GEFORCE_GDS_SUPPORT requires a patched NVIDIA driver with nvidia_p2p_register_third_party_p2p_mapping()"
+#endif
+#define nvfs_nvidia_p2p_register_third_party_p2p_mapping \
+	nvidia_p2p_register_third_party_p2p_mapping
+#endif
+
 #endif
